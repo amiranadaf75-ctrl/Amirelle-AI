@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amirelle — Your AI Style Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#fdf8f4;
+  --surface:#fff;
+  --card:#faf6f2;
+  --accent:#c9a96e;
+  --accent2:#b07d9f;
+  --text:#1a1008;
+  --muted:#9a8878;
+  --border:#ede5db;
+  --shadow:0 2px 24px rgba(180,140,100,0.10);
+}
+
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;transition:background 0.8s,color 0.8s}
+
+body.dark{--bg:#0f0c0a;--surface:#181410;--card:#1e1a16;--text:#f5ede4;--muted:#8a7a6a;--border:#2a2318;--shadow:0 2px 24px rgba(0,0,0,0.4)}
+body.rainy{--bg:#e8eef5;--surface:#f0f4f9;--card:#e4eaf2;--accent:#6b8cba;--accent2:#7a9bc4}
+body.cold{--bg:#edf2f7;--surface:#f5f8fc;--card:#e8eef5;--accent:#7090b0;--accent2:#8a6db0}
+body.bold{--bg:#1a0808;--surface:#200e0e;--card:#2a1212;--text:#f5e8e0;--muted:#9a6a60;--border:#3a1a18;--accent:#e05030;--accent2:#c04020}
+
+.deco-left,.deco-right{position:fixed;top:0;bottom:0;width:80px;pointer-events:none;z-index:0;display:flex;flex-direction:column;justify-content:space-around;padding:40px 0;opacity:0.18}
+.deco-left{left:0;align-items:flex-start;padding-left:12px}
+.deco-right{right:0;align-items:flex-end;padding-right:12px}
+.deco-fig{font-size:28px;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--accent);writing-mode:vertical-rl;letter-spacing:4px;transition:all 0.8s}
+
+main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:0 20px 60px}
+
+/* WELCOME SCREEN */
+#welcome{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+.welcome-tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:20px;font-weight:500}
+.welcome-title{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,11vw,100px);font-style:italic;line-height:1;margin-bottom:24px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:baseline}
+.welcome-title .ami{color:var(--text)}
+.welcome-title .relle{color:var(--accent)}
+.welcome-title span{color:var(--accent);display:block}
+.weather-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px 40px;margin:32px 0;min-width:280px}
+.weather-icon{font-size:52px;margin-bottom:8px}
+.weather-label{font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.weather-text{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--text)}
+.weather-sub{font-size:13px;color:var(--muted);margin-top:6px}
+.mood-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.mood-btn{background:var(--card);border:1px solid var(--border);border-radius:30px;padding:8px 18px;font-size:13px;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif}
+.mood-btn:hover,.mood-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.occasion-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 28px}
+.occ-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:13px;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif}
+.occ-btn:hover,.occ-btn.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.enter-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:16px 40px;font-size:15px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px}
+.enter-btn:hover{opacity:0.88;transform:translateY(-2px)}
+
+/* APP SCREENS */
+#app{display:none}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:24px 0 20px}
+.logo{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:32px;color:var(--text);white-space:nowrap;display:inline-block}
+.logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px}
+.tab{padding:8px 18px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--muted);transition:all 0.2s;font-weight:500;border:none;background:transparent;font-family:'Inter',sans-serif}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+
+/* WARDROBE */
+#screen-wardrobe{display:none}
+.wardrobe-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.wardrobe-header h2{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px}
+.add-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:13px;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;font-weight:500}
+.add-btn:hover{opacity:0.88}
+.category-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.cat-tab{padding:6px 16px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all 0.2s;font-family:'Inter',sans-serif}
+.cat-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cupboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.cloth-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.22s;position:relative}
+.cloth-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.cloth-card.selected{border-color:var(--accent2);box-shadow:0 0 0 2px var(--accent2)}
+.cloth-img{width:100%;height:140px;object-fit:cover;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:40px}
+.cloth-img img{width:100%;height:100%;object-fit:cover}
+.cloth-info{padding:8px 10px}
+.cloth-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cloth-cat{font-size:11px;color:var(--muted);margin-top:2px}
+.cloth-del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.55);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.empty-wardrobe{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-wardrobe .big{font-size:52px;margin-bottom:12px}
+.empty-wardrobe p{font-size:15px;line-height:1.7}
+
+/* ADD MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;padding:32px;width:100%;max-width:400px;border:1px solid var(--border)}
+.modal h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:26px;margin-bottom:20px}
+.form-group{margin-bottom:16px}
+.form-group label{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px}
+.form-group input,.form-group select{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--text);font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--card)}
+.upload-zone:hover{border-color:var(--accent)}
+.upload-zone input{display:none}
+.upload-preview{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-top:10px;display:none}
+.modal-btns{display:flex;gap:10px;margin-top:20px}
+.btn-cancel{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;cursor:pointer;color:var(--muted);font-family:'Inter',sans-serif}
+.btn-save{flex:1;background:var(--accent);border:none;border-radius:10px;padding:12px;font-size:14px;cursor:pointer;color:#fff;font-family:'Inter',sans-serif;font-weight:500}
+
+/* SUGGEST SCREEN */
+#screen-suggest{display:none}
+.suggest-header{margin-bottom:28px}
+.suggest-header h2{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:28px;margin-bottom:6px}
+.suggest-header p{font-size:14px;color:var(--muted)}
+.context-bar{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:24px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.ctx-item{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.ctx-item strong{color:var(--text)}
+.suggest-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px 32px;font-size:15px;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;transition:all 0.2s;margin-bottom:28px;width:100%}
+.suggest-btn:hover{opacity:0.88}
+.suggest-btn:disabled{opacity:0.5;cursor:not-allowed}
+.result-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;display:none}
+.result-outfit{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.outfit-piece{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;width:100px;flex-shrink:0}
+.outfit-piece .piece-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--card)}
+.outfit-piece .piece-img img{width:100%;height:100%;object-fit:cover}
+.outfit-piece .piece-label{padding:6px 8px;font-size:11px;color:var(--muted);text-align:center}
+.result-desc{font-size:15px;line-height:1.8;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:18px;border-left:3px solid var(--accent);padding-left:16px;margin-top:16px}
+.loading-style{text-align:center;padding:32px;display:none}
+.loading-style p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:var(--muted);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.5}50%{opacity:1}}
+.no-clothes-msg{text-align:center;padding:32px;color:var(--muted);font-size:15px}
+
+/* WARDROBE BG */
+.wardrobe-bg{background:linear-gradient(180deg,#f5e6d3 0%,#ede0ce 100%);border-radius:20px;padding:20px;margin-bottom:20px;position:relative;overflow:hidden;border:2px solid #d4b896}
+.wardrobe-bg::before{content:'';position:absolute;top:0;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#c9a96e 0px,#c9a96e 18px,#b8935a 18px,#b8935a 20px);border-radius:18px 18px 0 0}
+.wardrobe-bg::after{content:'👗';position:absolute;top:50%;right:20px;transform:translateY(-50%);font-size:60px;opacity:0.07;pointer-events:none}
+.wardrobe-rail{width:100%;height:8px;background:linear-gradient(90deg,#b8935a,#e8c99a,#b8935a);border-radius:4px;margin:8px 0 16px;box-shadow:0 2px 4px rgba(0,0,0,0.15)}
+.wardrobe-hangers{display:flex;justify-content:space-around;margin-bottom:8px}
+.hanger{font-size:18px;opacity:0.4}
+
+/* RESULT ACTIONS */
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.action-btn{flex:1;min-width:120px;padding:10px 16px;border-radius:10px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all 0.2s;border:1px solid var(--border);background:var(--card);color:var(--text);text-align:center}
+.action-btn:hover{transform:translateY(-2px)}
+.action-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.action-btn.secondary{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.saved-msg{font-size:13px;color:var(--accent);margin-top:8px;text-align:center;display:none}
+
+/* OUTFIT HISTORY */
+#screen-history{display:none}
+.history-grid{display:flex;flex-direction:column;gap:16px}
+.history-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.history-date{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.history-pieces{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.history-desc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--muted)}
+.history-empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.history-empty .big{font-size:48px;margin-bottom:12px}
+
+.city-btn{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif}
+.city-btn:hover,.city-btn.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+
+@media(max-width:600px){
+  .deco-left,.deco-right{display:none}
+  .cupboard{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+}
+
+/* WEATHER ANIMATIONS */
+#weatherCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.35}
+</style>
+</head>
+<body>
+<canvas id="weatherCanvas"></canvas>
+
+<div class="deco-left">
+  <div class="deco-fig" id="deco1">élégance</div>
+  <div class="deco-fig" id="deco2">style</div>
+  <div class="deco-fig" id="deco3">mode</div>
+</div>
+<div class="deco-right">
+  <div class="deco-fig" id="deco4">chic</div>
+  <div class="deco-fig" id="deco5">vogue</div>
+  <div class="deco-fig" id="deco6">allure</div>
+</div>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome">
+  <div class="welcome-tag">Your AI Style Companion</div>
+  <div class="welcome-title"><span class="ami">Ami</span><span class="relle">relle</span></div>
+
+  <div style="margin-bottom:16px;width:100%;max-width:320px;text-align:center">
+    <button onclick="toggleCityPanel()" style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:8px 18px;font-size:12px;color:var(--muted);cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s" id="cityToggleBtn">📍 Pune &nbsp;▾</button>
+    <div id="cityPanel" style="display:none;margin-top:10px;display:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center" id="cityBtns">
+        <button class="city-btn active" data-city="Pune">📍 Pune</button>
+        <button class="city-btn" data-city="Mumbai">🌊 Mumbai</button>
+        <button class="city-btn" data-city="Bangalore">🌿 Bangalore</button>
+        <button class="city-btn" data-city="Delhi">🏛️ Delhi</button>
+        <button class="city-btn" data-city="Chennai">🌴 Chennai</button>
+        <button class="city-btn" data-city="Kolkata">🎭 Kolkata</button>
+        <button class="city-btn" data-city="Hyderabad">💎 Hyderabad</button>
+        <button class="city-btn" data-city="Jaipur">🏰 Jaipur</button>
+        <button class="city-btn" data-city="Ahmedabad">🪁 Ahmedabad</button>
+        <button class="city-btn" data-city="Surat">✨ Surat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="weather-card">
+    <div class="weather-icon" id="weatherIcon">☀️</div>
+    <div class="weather-label" id="weatherLabel">Today in Pune</div>
+    <div class="weather-text" id="weatherText">Sunny & Warm</div>
+    <div class="weather-sub" id="weatherSub">Perfect for light, breezy outfits</div>
+  </div>
+
+  <div style="margin-bottom:8px;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">How are you feeling?</div>
+  <div class="mood-row">
+    <button class="mood-btn active" data-mood="confident">✨ Confident</button>
+    <button class="mood-btn" data-mood="chill">🌿 Chill</button>
+    <button class="mood-btn" data-mood="happy">🌸 Happy</button>
+    <button class="mood-btn" data-mood="bold">🔥 Bold</button>
+    <button class="mood-btn" data-mood="soft">🤍 Soft</button>
+    <button class="mood-btn" data-mood="romantic">🌹 Romantic</button>
+    <button class="mood-btn" data-mood="mysterious">🖤 Mysterious</button>
+    <button class="mood-btn" data-mood="energetic">⚡ Energetic</button>
+    <button class="mood-btn" data-mood="lazy">😴 Lazy</button>
+    <button class="mood-btn" data-mood="elegant">👑 Elegant</button>
+    <button class="mood-btn" data-mood="playful">🎀 Playful</button>
+    <button class="mood-btn" data-mood="anxious">🫧 Anxious</button>
+    <button class="mood-btn" data-mood="dreamy">🌙 Dreamy</button>
+  </div>
+
+  <div style="margin:16px 0 8px;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Where are you going?</div>
+  <div class="occasion-row">
+    <button class="occ-btn active" data-occ="college">🎓 College</button>
+    <button class="occ-btn" data-occ="casual">👟 Casual</button>
+    <button class="occ-btn" data-occ="party">🎉 Party</button>
+    <button class="occ-btn" data-occ="date">💕 Date</button>
+    <button class="occ-btn" data-occ="home">🏠 Home</button>
+    <button class="occ-btn" data-occ="work">💼 Work</button>
+    <button class="occ-btn" data-occ="gym">🏋️ Gym</button>
+    <button class="occ-btn" data-occ="shopping">🛍️ Shopping</button>
+    <button class="occ-btn" data-occ="wedding">💍 Wedding</button>
+    <button class="occ-btn" data-occ="brunch">🥂 Brunch</button>
+    <button class="occ-btn" data-occ="night out">🌃 Night Out</button>
+    <button class="occ-btn" data-occ="travel">✈️ Travel</button>
+    <button class="occ-btn" data-occ="festival">🎪 Festival</button>
+  </div>
+
+  <button class="enter-btn" onclick="enterApp()">Open My Wardrobe →</button>
+</div>
+
+<!-- MAIN APP -->
+<main id="app">
+  <div class="top-bar">
+    <div class="logo">Ami<span>relle</span></div>
+    <div class="nav-tabs">
+      <button class="tab active" onclick="showScreen('wardrobe',this)">Wardrobe</button>
+      <button class="tab" onclick="showScreen('suggest',this)">Get Outfit</button>
+      <button class="tab" onclick="showScreen('history',this)">History</button>
+    </div>
+  </div>
+
+  <!-- WARDROBE SCREEN -->
+  <div id="screen-wardrobe">
+    <div class="wardrobe-header">
+      <h2>My Wardrobe</h2>
+      <button class="add-btn" onclick="openModal()">+ Add Clothes</button>
+    </div>
+    <div class="category-tabs">
+      <button class="cat-tab active" data-cat="all" onclick="filterCat(this)">All</button>
+      <button class="cat-tab" data-cat="tops" onclick="filterCat(this)">Tops</button>
+      <button class="cat-tab" data-cat="bottoms" onclick="filterCat(this)">Bottoms</button>
+      <button class="cat-tab" data-cat="dresses" onclick="filterCat(this)">Dresses</button>
+      <button class="cat-tab" data-cat="shoes" onclick="filterCat(this)">Shoes</button>
+      <button class="cat-tab" data-cat="accessories" onclick="filterCat(this)">Accessories</button>
+      <button class="cat-tab" data-cat="outerwear" onclick="filterCat(this)">Outerwear</button>
+    </div>
+    <div class="wardrobe-bg">
+      <div class="wardrobe-hangers"><span class="hanger">𝄜</span><span class="hanger">𝄜</span><span class="hanger">𝄜</span><span class="hanger">𝄜</span><span class="hanger">𝄜</span><span class="hanger">𝄜</span></div>
+      <div class="wardrobe-rail"></div>
+      <div class="cupboard" id="cupboard"></div>
+    </div>
+  </div>
+
+  <!-- SUGGEST SCREEN -->
+  <div id="screen-suggest">
+    <div class="suggest-header">
+      <h2>Today's Outfit</h2>
+      <p>Let Amirelle style you from your wardrobe ✨</p>
+    </div>
+
+    <div class="context-bar">
+      <div class="ctx-item">🌤️ <span><strong id="ctxWeather">Sunny</strong></span></div>
+      <div class="ctx-item">✨ <span>Feeling <strong id="ctxMood">Confident</strong></span></div>
+      <div class="ctx-item">🎓 <span>Going to <strong id="ctxOcc">College</strong></span></div>
+      <div class="ctx-item">👗 <span><strong id="ctxCount">0</strong> clothes in wardrobe</span></div>
+    </div>
+
+    <button class="suggest-btn" id="suggestBtn" onclick="getOutfit()">✨ Style Me Today</button>
+
+    <div class="loading-style" id="loadingStyle">
+      <p>Amirelle is curating your perfect look...</p>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;margin-bottom:16px;color:var(--text)">Your look for today</div>
+      <div class="result-outfit" id="resultOutfit"></div>
+      <div class="result-desc" id="resultDesc"></div>
+      <div class="result-actions">
+        <button class="action-btn primary" onclick="saveOutfit()">💾 Save Outfit</button>
+        <button class="action-btn secondary" onclick="getOutfit()">🔄 Try Another</button>
+        <button class="action-btn" onclick="shareOutfit()">📤 Share Look</button>
+      </div>
+      <div class="saved-msg" id="savedMsg">✨ Outfit saved to history!</div>
+    </div>
+  </div>
+
+  <!-- HISTORY SCREEN -->
+  <div id="screen-history">
+    <div class="suggest-header">
+      <h2>Outfit History</h2>
+      <p>Your saved looks ✨</p>
+    </div>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+</main>
+
+<!-- ADD CLOTHES MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Add to Wardrobe</h3>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="clothName" placeholder="e.g. White floral kurta" />
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="clothCat">
+        <option value="tops">Tops</option>
+        <option value="bottoms">Bottoms</option>
+        <option value="dresses">Dresses</option>
+        <option value="shoes">Shoes</option>
+        <option value="accessories">Accessories</option>
+        <option value="outerwear">Outerwear</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Colour</label>
+      <input type="text" id="clothColor" placeholder="e.g. Dusty pink" />
+    </div>
+    <div class="form-group">
+      <label>Photo</label>
+      <div class="upload-zone" onclick="document.getElementById('clothPhoto').click()">
+        <div style="font-size:28px;margin-bottom:6px">📸</div>
+        <div style="font-size:13px;color:var(--muted)">Tap to upload photo</div>
+        <input type="file" id="clothPhoto" accept="image/*" onchange="previewPhoto(this)">
+        <img id="photoPreview" class="upload-preview" />
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveCloth()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GROQ_API_KEY = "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";
+
+const WEATHER_THEMES = [
+  {label:'Sunny & Warm',icon:'☀️',sub:'Perfect for light, breezy outfits',theme:'',decos:['élégance','style','soleil','chic','lumière','doré']},
+  {label:'Hot & Humid',icon:'🌤️',sub:'Stay cool and fresh today',theme:'',decos:['fraîche','légère','été','cool','airy','breezy']},
+  {label:'Cloudy',icon:'⛅',sub:'Layer up with soft neutrals',theme:'',decos:['nuage','soft','muted','calm','haze','doux']},
+  {label:'Rainy',icon:'🌧️',sub:'Cozy layers and rain-ready looks',theme:'rainy',decos:['pluie','cozy','sombre','moody','layers','wrap']},
+  {label:'Cold Morning',icon:'🌫️',sub:'Warm tones and cozy knits',theme:'cold',decos:['hiver','knit','warm','laine','duvet','cocon']},
+  {label:'Bold & Bright',icon:'🌈',sub:'Express yourself boldly today',theme:'bold',decos:['audace','bold','vivid','éclat','couleur','fire']},
+];
+
+let outfitHistory = JSON.parse(localStorage.getItem('amirelle_history') || '[]');
+let lastOutfitPieces = [];
+let lastOutfitDesc = '';
+let selectedCity = 'Pune';
+
+function toggleCityPanel(){
+  const panel = document.getElementById('cityPanel');
+  panel.style.display = panel.style.display==='none' ? 'block' : 'none';
+}
+
+document.querySelectorAll('.city-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.city-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCity = btn.dataset.city;
+    document.getElementById('cityToggleBtn').textContent = `📍 ${selectedCity} ▾`;
+    document.getElementById('cityPanel').style.display='none';
+    initWeather();
+  });
+});
+
+function saveOutfit(){
+  if(!lastOutfitDesc) return;
+  const entry = {
+    date: new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),
+    pieces: lastOutfitPieces.map(c=>({name:c.name,cat:c.cat,photo:c.photo||null})),
+    desc: lastOutfitDesc,
+    mood: selectedMood,
+    occ: selectedOcc
+  };
+  outfitHistory.unshift(entry);
+  if(outfitHistory.length > 20) outfitHistory.pop();
+  localStorage.setItem('amirelle_history', JSON.stringify(outfitHistory));
+  const msg = document.getElementById('savedMsg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none', 2500);
+}
+
+function shareOutfit(){
+  const text = `My Amirelle outfit for today 👗\n\nItems: ${lastOutfitPieces.map(c=>c.name).join(', ')}\n\n${lastOutfitDesc}\n\n✨ Styled by Amirelle AI`;
+  if(navigator.share){
+    navigator.share({title:'My Amirelle Outfit',text});
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('Outfit description copied to clipboard! 📋');
+  }
+}
+
+function renderHistory(){
+  const el = document.getElementById('historyGrid');
+  if(outfitHistory.length===0){
+    el.innerHTML=`<div class="history-empty"><div class="big">🪞</div><p>No saved outfits yet!<br>Style yourself and save your favourite looks.</p></div>`;
+    return;
+  }
+  el.innerHTML = outfitHistory.map((entry,i)=>`
+    <div class="history-card">
+      <div class="history-date">${entry.date} · ${entry.mood} · ${entry.occ}</div>
+      <div class="history-pieces">
+        ${entry.pieces.map(p=>`<div class="outfit-piece"><div class="piece-img">${p.photo?`<img src="${p.photo}" alt="${p.name}">`:`<span>${CAT_EMOJI[p.cat]||'👔'}</span>`}</div><div class="piece-label">${p.name}</div></div>`).join('')}
+      </div>
+      <div class="history-desc">${entry.desc}</div>
+      <div style="margin-top:10px;text-align:right"><button onclick="deleteHistory(${i})" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;">🗑 Remove</button></div>
+    </div>
+  `).join('');
+}
+
+function deleteHistory(i){
+  outfitHistory.splice(i,1);
+  localStorage.setItem('amirelle_history',JSON.stringify(outfitHistory));
+  renderHistory();
+}
+let selectedMood = 'confident';
+let selectedOcc = 'college';
+let clothes = JSON.parse(localStorage.getItem('amirelle_clothes') || '[]');
+let currentCat = 'all';
+
+async function initWeather(){
+  document.getElementById('weatherIcon').textContent='⏳';
+  document.getElementById('weatherText').textContent='Loading...';
+  document.getElementById('weatherLabel').textContent=`Today in ${selectedCity}`;
+  try{
+    const res = await fetch(`https://wttr.in/${encodeURIComponent(selectedCity)}?format=j1`);
+    const data = await res.json();
+    const code = parseInt(data.current_condition[0].weatherCode);
+    const tempC = parseInt(data.current_condition[0].temp_C);
+    let idx = 0;
+    if(code === 113 && tempC >= 30) idx = 1;
+    else if(code === 113) idx = 0;
+    else if([116,119,122].includes(code)) idx = 2;
+    else if([176,263,266,293,296,299,302,305,308,311,314,317,320,353,356,359].includes(code)) idx = 3;
+    else if(tempC < 18) idx = 4;
+    else idx = 0;
+    currentWeather = WEATHER_THEMES[idx];
+    document.getElementById('weatherIcon').textContent = currentWeather.icon;
+    document.getElementById('weatherText').textContent = `${currentWeather.label} · ${tempC}°C`;
+    document.getElementById('weatherSub').textContent = currentWeather.sub;
+    document.getElementById('weatherLabel').textContent = `Today in ${selectedCity}`;
+    document.getElementById('ctxWeather').textContent = `${currentWeather.label} ${tempC}°C`;
+  } catch(e){
+    const d = new Date().getDate();
+    currentWeather = WEATHER_THEMES[d % WEATHER_THEMES.length];
+    document.getElementById('weatherIcon').textContent = currentWeather.icon;
+    document.getElementById('weatherText').textContent = currentWeather.label;
+    document.getElementById('weatherSub').textContent = currentWeather.sub;
+  }
+  document.body.className='';
+  if(currentWeather.theme) document.body.classList.add(currentWeather.theme);
+  currentWeather.decos.forEach((d,i)=>{
+    const el = document.getElementById('deco'+(i+1));
+    if(el) el.textContent = d;
+  });
+  startAnimation(getAnimForWeather(currentWeather.theme, currentWeather.label));
+}
+
+document.querySelectorAll('.mood-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedMood = btn.dataset.mood;
+  });
+});
+
+document.querySelectorAll('.occ-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.occ-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedOcc = btn.dataset.occ;
+  });
+});
+
+function enterApp(){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('ctxWeather').textContent = currentWeather.label;
+  document.getElementById('ctxMood').textContent = selectedMood.charAt(0).toUpperCase()+selectedMood.slice(1);
+  document.getElementById('ctxOcc').textContent = selectedOcc.charAt(0).toUpperCase()+selectedOcc.slice(1);
+  renderWardrobe();
+}
+
+function showScreen(name, btn){
+  document.querySelectorAll('[id^=screen-]').forEach(s=>s.style.display='none');
+  document.getElementById('screen-'+name).style.display='block';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(name==='suggest') updateSuggestCtx();
+  if(name==='history') renderHistory();
+}
+
+function updateSuggestCtx(){
+  document.getElementById('ctxCount').textContent = clothes.length;
+}
+
+function openModal(){document.getElementById('modalOverlay').classList.add('open')}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('clothName').value='';
+  document.getElementById('clothColor').value='';
+  document.getElementById('clothPhoto').value='';
+  document.getElementById('photoPreview').style.display='none';
+}
+
+function previewPhoto(input){
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{
+      const p=document.getElementById('photoPreview');
+      p.src=e.target.result;
+      p.style.display='block';
+    };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+
+function saveCloth(){
+  const name=document.getElementById('clothName').value.trim();
+  if(!name){alert('Please enter a name!');return;}
+  const photo=document.getElementById('photoPreview').src;
+  const cloth={
+    id:Date.now(),
+    name,
+    cat:document.getElementById('clothCat').value,
+    color:document.getElementById('clothColor').value||'',
+    photo: photo && photo!==window.location.href ? photo : null
+  };
+  clothes.push(cloth);
+  localStorage.setItem('amirelle_clothes',JSON.stringify(clothes));
+  renderWardrobe();
+  closeModal();
+}
+
+function deleteCloth(id){
+  clothes=clothes.filter(c=>c.id!==id);
+  localStorage.setItem('amirelle_clothes',JSON.stringify(clothes));
+  renderWardrobe();
+}
+
+function filterCat(btn){
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat=btn.dataset.cat;
+  renderWardrobe();
+}
+
+const CAT_EMOJI={tops:'👕',bottoms:'👖',dresses:'👗',shoes:'👟',accessories:'💍',outerwear:'🧥'};
+
+function renderWardrobe(){
+  const el=document.getElementById('cupboard');
+  const filtered=currentCat==='all'?clothes:clothes.filter(c=>c.cat===currentCat);
+  if(filtered.length===0){
+    el.innerHTML=`<div class="empty-wardrobe" style="grid-column:1/-1"><div class="big">👗</div><p>Your wardrobe is empty!<br>Add your first piece to get started.</p></div>`;
+    return;
+  }
+  el.innerHTML=filtered.map(c=>`
+    <div class="cloth-card">
+      <div class="cloth-img">
+        ${c.photo?`<img src="${c.photo}" alt="${c.name}">`:`<span>${CAT_EMOJI[c.cat]||'👔'}</span>`}
+      </div>
+      <div class="cloth-info">
+        <div class="cloth-name">${c.name}</div>
+        <div class="cloth-cat">${c.cat}${c.color?' · '+c.color:''}</div>
+      </div>
+      <button class="cloth-del" onclick="deleteCloth(${c.id})">×</button>
+    </div>
+  `).join('');
+}
+
+async function getOutfit(){
+
+  if(clothes.length===0){
+    document.getElementById('resultBox').style.display='block';
+    document.getElementById('resultBox').innerHTML='<div class="no-clothes-msg">Add some clothes to your wardrobe first! 👗</div>';
+    return;
+  }
+
+  document.getElementById('suggestBtn').disabled=true;
+  document.getElementById('loadingStyle').style.display='block';
+  document.getElementById('resultBox').style.display='none';
+
+  const wardrobeList=clothes.map(c=>`- ${c.name} (${c.cat}${c.color?', '+c.color:''})`).join('\n');
+
+  const prompt=`You are Amirelle, a stylish AI fashion assistant. 
+  
+The user's wardrobe contains:
+${wardrobeList}
+
+Today's context:
+- Weather: ${currentWeather.label} in ${selectedCity}
+- Mood: ${selectedMood}
+- Occasion: ${selectedOcc}
+
+Pick the BEST outfit combination from ONLY the items in the wardrobe above. 
+List the exact item names you chose (comma separated) on the first line starting with "ITEMS:".
+Then on a new line starting with "STYLE:", write 2-3 sentences describing the look in a fashionable, encouraging way. Make it feel like advice from a stylish friend.`;
+
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_API_KEY}`},
+      body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'user',content:prompt}],max_tokens:500})
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.choices?.[0]?.message?.content||'';
+
+    const itemsLine=text.split('\n').find(l=>l.startsWith('ITEMS:'));
+    const styleLine=text.split('\n').find(l=>l.startsWith('STYLE:'));
+    const itemNames=itemsLine?itemsLine.replace('ITEMS:','').trim().split(',').map(s=>s.trim()):[];
+    const styleDesc=styleLine?styleLine.replace('STYLE:','').trim():'You look amazing today!';
+
+    const chosenClothes=itemNames.map(name=>clothes.find(c=>c.name.toLowerCase()===name.toLowerCase())||clothes.find(c=>c.name.toLowerCase().includes(name.toLowerCase()))).filter(Boolean);
+
+    lastOutfitPieces = chosenClothes;
+    lastOutfitDesc = styleDesc;
+    document.getElementById('loadingStyle').style.display='none';
+    document.getElementById('resultBox').style.display='block';
+    document.getElementById('resultOutfit').innerHTML=chosenClothes.length>0
+      ?chosenClothes.map(c=>`<div class="outfit-piece"><div class="piece-img">${c.photo?`<img src="${c.photo}" alt="${c.name}">`:`<span>${CAT_EMOJI[c.cat]||'👔'}</span>`}</div><div class="piece-label">${c.name}</div></div>`).join('')
+      :`<p style="color:var(--muted);font-size:14px">Suggested: ${itemNames.join(', ')}</p>`;
+    document.getElementById('resultDesc').textContent=styleDesc;
+
+  }catch(err){
+    document.getElementById('loadingStyle').style.display='none';
+    document.getElementById('resultBox').style.display='block';
+    document.getElementById('resultBox').innerHTML=`<p style="color:var(--muted)">Error: ${err.message}</p>`;
+  }
+  document.getElementById('suggestBtn').disabled=false;
+}
+
+
+// ── WEATHER ANIMATION ENGINE ──
+const canvas = document.getElementById('weatherCanvas');
+const ctx2 = canvas.getContext('2d');
+let particles = [];
+let animType = 'none';
+let animFrame;
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function startAnimation(type){
+  animType = type;
+  particles = [];
+  cancelAnimationFrame(animFrame);
+  if(type === 'none'){ ctx2.clearRect(0,0,canvas.width,canvas.height); return; }
+
+  const count = type==='rain'?120:type==='snow'?60:type==='leaves'?18:type==='sun'?1:30;
+
+  for(let i=0;i<count;i++){
+    if(type==='rain') particles.push({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      len:Math.random()*15+10, speed:Math.random()*6+8,
+      opacity:Math.random()*0.4+0.2, width:Math.random()*1+0.5
+    });
+    else if(type==='snow') particles.push({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      r:Math.random()*3+1.5, speed:Math.random()*0.8+0.3,
+      drift:Math.random()*0.5-0.25, opacity:Math.random()*0.5+0.2
+    });
+    else if(type==='leaves') particles.push({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      size:Math.random()*12+8, speed:Math.random()*1+0.4,
+      drift:Math.random()*1.5-0.75, rot:Math.random()*360,
+      rotSpeed:Math.random()*3-1.5, opacity:Math.random()*0.4+0.15,
+      color:['#c9823a','#d4a843','#b85c2a','#8b4513','#cd853f'][Math.floor(Math.random()*5)]
+    });
+    else if(type==='wind') particles.push({
+      x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+      len:Math.random()*60+30, speed:Math.random()*3+2,
+      opacity:Math.random()*0.15+0.05, wave:Math.random()*Math.PI*2
+    });
+  }
+  if(type==='sun') particles.push({rot:0});
+  drawAnim();
+}
+
+function drawAnim(){
+  ctx2.clearRect(0,0,canvas.width,canvas.height);
+
+  if(animType==='rain'){
+    particles.forEach(p=>{
+      ctx2.beginPath();
+      ctx2.strokeStyle=`rgba(120,160,220,${p.opacity})`;
+      ctx2.lineWidth=p.width;
+      ctx2.moveTo(p.x,p.y);
+      ctx2.lineTo(p.x-2,p.y+p.len);
+      ctx2.stroke();
+      p.y+=p.speed; p.x-=1.5;
+      if(p.y>canvas.height){p.y=-p.len;p.x=Math.random()*canvas.width;}
+    });
+  }
+  else if(animType==='snow'){
+    particles.forEach(p=>{
+      ctx2.beginPath();
+      ctx2.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx2.fillStyle=`rgba(220,235,255,${p.opacity})`;
+      ctx2.fill();
+      p.y+=p.speed; p.x+=p.drift;
+      if(p.y>canvas.height){p.y=-5;p.x=Math.random()*canvas.width;}
+      if(p.x>canvas.width) p.x=0;
+      if(p.x<0) p.x=canvas.width;
+    });
+  }
+  else if(animType==='leaves'){
+    particles.forEach(p=>{
+      ctx2.save();
+      ctx2.translate(p.x,p.y);
+      ctx2.rotate(p.rot*Math.PI/180);
+      ctx2.globalAlpha=p.opacity;
+      ctx2.fillStyle=p.color;
+      ctx2.beginPath();
+      ctx2.ellipse(0,0,p.size/2,p.size/3,0,0,Math.PI*2);
+      ctx2.fill();
+      ctx2.restore();
+      p.y+=p.speed; p.x+=p.drift; p.rot+=p.rotSpeed;
+      if(p.y>canvas.height){p.y=-20;p.x=Math.random()*canvas.width;}
+    });
+  }
+  else if(animType==='sun'){
+    const p=particles[0];
+    const cx=canvas.width-70, cy=70, r=28;
+    p.rot+=0.3;
+    ctx2.save();
+    ctx2.translate(cx,cy);
+    ctx2.rotate(p.rot*Math.PI/180);
+    for(let i=0;i<8;i++){
+      ctx2.beginPath();
+      ctx2.rotate(Math.PI/4);
+      ctx2.strokeStyle='rgba(255,200,50,0.25)';
+      ctx2.lineWidth=2;
+      ctx2.moveTo(0,r+4);
+      ctx2.lineTo(0,r+14);
+      ctx2.stroke();
+    }
+    ctx2.restore();
+    ctx2.beginPath();
+    ctx2.arc(cx,cy,r,0,Math.PI*2);
+    ctx2.fillStyle='rgba(255,210,60,0.18)';
+    ctx2.fill();
+  }
+  else if(animType==='wind'){
+    particles.forEach(p=>{
+      p.wave+=0.02; p.x+=p.speed;
+      const y=p.y+Math.sin(p.wave)*20;
+      ctx2.beginPath();
+      ctx2.strokeStyle=`rgba(180,220,180,${p.opacity})`;
+      ctx2.lineWidth=1;
+      ctx2.moveTo(p.x,y);
+      ctx2.quadraticCurveTo(p.x+p.len/2,y-10,p.x+p.len,y);
+      ctx2.stroke();
+      if(p.x>canvas.width+p.len){p.x=-p.len;p.y=Math.random()*canvas.height;}
+    });
+  }
+
+  animFrame = requestAnimationFrame(drawAnim);
+}
+
+// Map weather theme to animation
+function getAnimForWeather(theme, label){
+  if(theme==='rainy') return 'rain';
+  if(theme==='cold') return 'snow';
+  if(theme==='bold') return 'leaves';
+  if(label && label.includes('Sunny')) return 'sun';
+  if(label && label.includes('Hot')) return 'sun';
+  if(label && (label.includes('Cloudy') || label.includes('Cloud'))) return 'wind';
+  return 'none';
+}
+
+initWeather();
+document.getElementById('screen-wardrobe').style.display='block';
+</script>
+</body>
+</html>
